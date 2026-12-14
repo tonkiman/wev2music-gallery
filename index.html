@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<!-- Google tag (Google 애널리틱스, 측정 ID G-M6DPLME4E1) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-M6DPLME4E1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-M6DPLME4E1');
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>wev2music Cyber Music Gallery</title>
@@ -400,19 +408,20 @@ function play(b){
  const f=document.createElement('iframe');
  f.src=`https://www.youtube.com/embed/${b.s.yt}?autoplay=1&rel=0&playsinline=1`;
  f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=b.s.t;
- b.el.append(f);b.el.classList.add('on');playing=b;syncPlay();bgmSync();
+ b.el.append(f);b.el.classList.add('on');playing=b;syncPlay();bgmSync();track('play_video',b);
 }
 function stop(b){b.el.querySelector('iframe')?.remove();b.el.classList.remove('on');if(playing===b)playing=null;syncPlay();bgmSync()}
 const bgm=$('bgm');bgm.volume=.35;let bgmOn=true;
 let away=false;
+const track=(name,b,extra)=>{try{window.gtag&&gtag('event',name,Object.assign(b?{exhibit_no:b.no,song_title:b.s.t,artist:b.s.a,zone:b.s.zone}:{},extra||{}))}catch(e){}};
 function bgmSync(){if(bgmOn&&!playing&&entered&&!away&&!document.hidden){bgm.play().catch(()=>{})}else bgm.pause();$('bBgm').textContent=bgmOn?'♪ BGM 끄기':'♪ BGM 켜기'}
 $('bBgm').onclick=()=>{bgmOn=!bgmOn;bgmSync()};
 /* 외부 링크(유튜브·멜론·스포티파이)를 누르면 액자 영상 정지, 화면이 안 보이는 동안 배경음악 정지 */
-['bYt','bMelon','bSpot'].forEach(id=>$(id).addEventListener('click',()=>{away=true;if(playing)stop(playing);else bgmSync()}));
+['bYt','bMelon','bSpot'].forEach(id=>$(id).addEventListener('click',()=>{track('outbound_'+({bYt:'youtube',bMelon:'melon',bSpot:'spotify'})[id],active);away=true;if(playing)stop(playing);else bgmSync()}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)away=false;bgmSync()});
 addEventListener('focus',()=>{if(away){away=false;bgmSync()}});
 $('bPlay').onclick=()=>{if(!active)return;playing===active?stop(active):play(active)};
-$('bInfo').onclick=()=>{infoOpen=!infoOpen;$('info').hidden=!infoOpen;$('bInfo').classList.toggle('act',infoOpen)};
+$('bInfo').onclick=()=>{infoOpen=!infoOpen;if(infoOpen)track('view_overview',active);$('info').hidden=!infoOpen;$('bInfo').classList.toggle('act',infoOpen)};
 $('bList').onclick=()=>{$('dir').hidden=!$('dir').hidden};
 $('dClose').onclick=()=>{$('dir').hidden=true};
 const curIdx=()=>active?active.i:(glide?glide.i:-1);
@@ -498,7 +507,7 @@ build().then(()=>{
  B.pos.set(-28,EYE,MID);B.yaw=-Math.PI/2;B.pitch=0;
  requestAnimationFrame(frame);
  const en=$('enter');en.disabled=false;en.textContent='입장하기';
- en.onclick=()=>{$('intro').classList.add('out');entered=true;bgmSync();glide={i:-1,from:B.pos.clone(),to:new THREE.Vector3(-21,EYE,MID),y0:B.yaw,y1:B.yaw,p0:0,p1:0,t:0,dur:1.8}};
+ en.onclick=()=>{track('enter_gallery');$('intro').classList.add('out');entered=true;bgmSync();glide={i:-1,from:B.pos.clone(),to:new THREE.Vector3(-21,EYE,MID),y0:B.yaw,y1:B.yaw,p0:0,p1:0,t:0,dur:1.8}};
 }).catch(err=>{console.error(err);$('enter').textContent='불러오기에 실패했어요. 새로고침해 주세요.'});
 </script>
 </body>
